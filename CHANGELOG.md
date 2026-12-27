@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 - ROADMAP's execution order rewritten to match the board's new Now / Next / Later, with issues #240 (genre tracking) and #241 (signing and distribution) created for the two tasks that had none.
+- AGENTS.md sends agents to the owner's shared vault for lessons, instead of Graphban, which is being switched off. Its scripts stay in `scripts/graphban` for now, unused.
 
 ## [0.29.0] - 2026-10-22
 
