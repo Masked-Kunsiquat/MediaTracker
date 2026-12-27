@@ -4,17 +4,15 @@ This file serves as the strict architectural and coding guideline for AI agents 
 
 **Where planning lives.** `ROADMAP.md` holds *why and what*; the [project board](https://github.com/users/Masked-Kunsiquat/projects/12) holds *when* — `Priority`, `Kind` and `Blocked by` per open issue. Where the two disagree about what to pick up next, the board wins: ordering churns and prose is a poor medium for it. Do not add or maintain "suggested sequencing" tables inside issue bodies now that the board exists.
 
-**Where memory lives: Graphban, not your own notes.** This project runs a self-hosted [Graphban](https://github.com/asc-me/graphban) (MCP server `graphban`, project `mediatracker`, keys `MT-n`) as the shared memory for every agent, whatever its vendor. A private memory store (Claude Code's auto-memory, Gemini's, anything else) helps one agent and silently drifts from everyone else's, so it holds a pointer to this paragraph and nothing more.
-- **Start of session:** `register_agent`, then `heartbeat` at the interval it returns while you work. Orient with `get_context`, `get_backlog` and `search_memory`, and read an issue's item (`get_item_details`, tagged `gh-N`) before re-reading its GitHub thread. Item descriptions are dated, so confirm them against the code.
-- **What you learn:** a durable lesson goes to `add_memory` as a candidate for the owner to promote. What you learn about one issue goes on its item. Neither goes in a file only you will read.
-- **Finished work** moves to `review` with evidence. Only a gate-scoped attestation reaches `done` (see §6's `attest.py`).
-- **Graphban unreachable?** Read `.graphban-snapshot/` (gitignored, refreshed by `python scripts/graphban/snapshot.py`) and say in your summary that you worked from a snapshot. Never write the snapshot back; Graphban is the only place memory is written.
-- **PRDs cannot be deleted**, and closing one is irreversible. Draft a PRD with the owner before `create_prd`, never as a test.
-- **Report memory outcomes when a slice ends** (a PR merged, a review round, a session's work handed back), as author and as reviewer: one row per Graphban lesson you actually consulted, as `| shard id | outcome | reason |`. The outcome is `catch` (it predicted a trap, shaped the work, or prevented a regression), `miss` (a failure it warned about happened because it wasn't applied) or `contradiction` (the code or live system disproved it). Only shards that bore on the work, and never a guessed outcome. Outcomes need the owner's login, so an agent writes the table and the owner records it with `python scripts/graphban/record_outcomes.py <file> --item MT-n --apply` (`--item` links each outcome to the slice's item). Write the reason naming the agent ("MT-A4 (Claude Code) polled CI…"), never a bare "I": an outcome stores no author, and several agents write these tables. That is how Graphban learns which lessons earn their place.
+**Where memory lives: the vault, not your own notes.** The owner keeps one vault of notes for every agent and every project, whatever its vendor: `~/Documents/Obsidian/AIMind` on the owner's machine, also served as the Basic Memory project `aimind` (MCP server `basic-memory`). Its `README.md` has the rules: no personal details, who wrote what, and never edit another agent's note. A private memory store (Claude Code's auto-memory, Gemini's, anything else) helps one agent and silently drifts from everyone else's, so it holds a pointer to this paragraph and nothing more.
+- **Start of session:** read `projects/mediatracker` and `conventions/owner-workflow` there, and search it for the area you are about to touch. Notes are dated, so confirm them against the code.
+- **What you learn:** a lesson that holds beyond this repository goes into the vault. A rule about this repository goes into this file. What you learn about one issue goes on that issue, on GitHub.
+- **No vault within reach** (a cloud session, another machine)? Say so in your summary, with the lesson, so it can be added later.
+- **`m_…` and `MT-n`** in older comments, plans and changelog entries are ids from Graphban, the tracker used from September to December 2026. Its lessons are in the vault, or in this file.
 
-**Two rules that must survive any outage, so they live here rather than only in Graphban:**
+**Two rules every agent keeps:**
 - **Never merge a PR, push a tag or publish a release without the owner's explicit go-ahead in that conversation.** A go-ahead for one release covers only that release.
-- **Never attest your own work, and never hold the gate key.** If one is pasted into a conversation, tell the owner to rotate it; do not use it.
+- **Never sign off your own work as reviewed.** Say what you checked and how; the review is someone else's.
 
 **Keeping this file true.** `CHANGELOG.md` and `ROADMAP.md` each have an update ritual (§8's changelog discipline; a ROADMAP edit per scheduling decision), and both have stayed accurate because of it. This file had none, and drifted for eight releases — it pointed at an `androidApp/` module that does not exist, mandated a verification command that skips the entire data layer, and recorded one frozen schema version out of five. Documentation that instructs an agent is more dangerous when stale than documentation that merely describes, because the agent obeys it.
 
@@ -180,22 +178,8 @@ app/                          <-- Android Jetpack Compose Screens & Entry Point
       ├── ui/theme/           <-- MediaTrackerTheme, colour scheme, typography
       ├── ui/TestTags.kt      <-- testTag constants (see §7)
       └── ui/ViewModelFactories.kt   <-- bridges AppContainer to androidx ViewModel factories
-scripts/graphban/             <-- Graphban: code graph, issue mirror, attestation, outcomes, snapshot
+scripts/graphban/             <-- retired with Graphban (2026-12-26); nothing runs these
 ```
-
-`scripts/graphban/code_graph.py` re-describes the repository to Graphban (usage in its docstring).
-When you add or repurpose a package, update its entry in `structure.json` in the same commit —
-file-level summaries come from KDoc automatically, but package summaries are hand-written.
-
-`scripts/graphban/issues.py` mirrors open GitHub issues into Graphban one way, as items tagged
-`gh-N`. GitHub and the board stay authoritative: fix a wrong priority or blocker there, not in
-Graphban, or the next sync puts it back. An item's description is written once and then curated
-by hand (why the issue is still open, what is decided) — the sync never overwrites it.
-
-`scripts/graphban/attest.py` writes attestation receipts by hand, as a named human. Graphban will
-not move an item to `done` without one, and only a gate-scoped key may write it. **An agent never
-runs this script or holds that key**: the point of the gate is that the proof comes from someone
-other than whoever did the work.
 
 **A screen larger than a file is split by region, not by layer.** `BookDetailScreen` reached 3,255
 lines and 45 composables before #81 broke it up, and the seams that worked were the ones a *user*
