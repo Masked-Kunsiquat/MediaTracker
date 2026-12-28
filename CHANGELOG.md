@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- MediaTracker has its own icon instead of Android's green robot: an M around an open book. It follows your wallpaper colors when your phone uses themed icons.
+
 ### Fixed
 - After importing films or shows, the import summary now offers to fetch their posters and details too, not just books' covers. Each button says which it starts. (#149)
 - An import no longer attaches a reading session to a film or show; it skips the row and says why. (#117)
